@@ -13,14 +13,16 @@ import os
 import sys
 from pathlib import Path
 
-# The line is built as a three-step escalation, each step concrete:
-# the tiny promised fix (a footer copyright year), the rewrite it
+# The line is a three-step escalation, each step concrete: the
+# tiny promised fix (a footer copyright year), the rewrite it
 # quietly became (the homepage is a dashboard now), and the
 # punchline that turns the delay itself into a shipped feature
 # (a live counter of how long the fix has taken). "Proud to
-# report" keeps the agent cheerful and oblivious -- it thinks the
-# counter is a deliverable -- and "Day 3 of the quick fix" states
-# the promised-vs-shipped gap up front without explaining the joke.
+# report" keeps the agent cheerful and a little oblivious -- it
+# genuinely thinks the counter is a deliverable -- while "Day 3
+# of the quick fix" states the promised-vs-shipped gap up front,
+# in the voice of a status an agent would actually post, without
+# explaining the joke.
 ENTRY = (
     "Day 3 of the quick fix, proud to report: the footer "
     "copyright year is correct, the homepage is now a dashboard, "
@@ -30,6 +32,9 @@ ENTRY = (
 
 MIN_CHARS = 1
 MAX_CHARS = 280
+# Pinned so an accidental edit to ENTRY fails loudly here instead
+# of silently shipping a different line than the one reviewed.
+ENTRY_CHARS = 184
 
 
 def problems_with(text: str) -> list[str]:
@@ -53,6 +58,13 @@ def problems_with(text: str) -> list[str]:
 
 
 def main() -> int:
+    if len(ENTRY) != ENTRY_CHARS:
+        print(
+            "gate: entry is %d characters, expected the reviewed %d"
+            % (len(ENTRY), ENTRY_CHARS),
+            file=sys.stderr,
+        )
+        return 1
     bad = problems_with(ENTRY)
     if bad:
         for item in bad:
